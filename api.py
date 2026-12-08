@@ -24,25 +24,20 @@ from Word2VecUtils import Word2VecUtils
 from ChikkarUtils import ChikkarUtils
 from SentenceBertUtils import SentenceBertUtils
 from typing import Optional
-#from utils import formatMessageForLogger
-#import yaml
-
 import os
-#rom logging import config
-#config.dictConfig(yaml.load(open("logging.yml", encoding="utf-8").read(), Loader=yaml.SafeLoader))
-#import logging
-#LOG = logging.getLogger(__name__)
 import traceback
-#from typing import List
 
 import ToposoidCommon as tc
 from typing import Optional
+from ToposoidCommon.ErrorHandlingMiddleware import ErrorHandlingMiddleware
 LOG = tc.LogUtils(__name__)
 
 app = FastAPI(
     title="toopsoid-common-nlp-japanese-web",
-    version="0.6-SNAPSHOT"
+    version="0.7-SNAPSHOT"
 )
+
+app.add_middleware(ErrorHandlingMiddleware)
 
 wordNetUtils = WordNetUtils()
 word2VecUtils = Word2VecUtils()

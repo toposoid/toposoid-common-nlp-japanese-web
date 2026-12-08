@@ -27,7 +27,8 @@ RUN apt-get update \
 && mv -f /tmp/${SENTENCE_TRANSFORMER_MODEL}/* ./models/sentence-transformers_${SENTENCE_TRANSFORMER_MODEL}/ \
 && rm -Rf /tmp/* \
 && sed -i s/__##GIT_BRANCH##__/${TARGET_BRANCH}/g requirements.txt \ 
-&& pip install --no-cache-dir --trusted-host pypi.python.org -r requirements.txt
+&& pip install --no-cache-dir --trusted-host pypi.python.org -r requirements.txt \
+&& mkdir -p /tmp/share
 
 COPY ./docker-entrypoint.sh /app/
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
