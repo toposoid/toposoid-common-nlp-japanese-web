@@ -5,16 +5,13 @@ This Microservice provides an NLP function that handles Japanese and outputs the
 
 [![Test And Build](https://github.com/toposoid/toposoid-common-nlp-japanese-web/actions/workflows/action.yml/badge.svg)](https://github.com/toposoid/toposoid-common-nlp-japanese-web/actions/workflows/action.yml)
 
-<img width="1164"  src="https://github.com/toposoid/toposoid-common-nlp-japanese-web/assets/82787843/0c50650d-cc0d-40ac-a347-92ed337d2d4c">
-<img width="1071"  src="https://github.com/toposoid/toposoid-common-nlp-japanese-web/assets/82787843/549462aa-1fad-42de-af03-ae5a3afd1c2f">
-
 ## Requirements
-* Docker version 20.10.x, or later
-* docker-compose version 1.22.x
+* Docker version 29.4.x, or later
+* docker-compose version 5.1.x
 
 ### Recommended Environment For Standalone
 * Required: at least 4GB of RAM
-* Required: at least 12.7GB of HDD(Docker Image Size)
+* Required: at least 20.8GB of HDD(Docker Image Size)
 
 ## Setup For Standalone
 ```bssh
@@ -23,13 +20,15 @@ docker-compose up -d
 The first startup takes a long time until docker pull finishes.
 
 ## Usage
+- Execute the following on the Docker host.
+
 ```bash
 #getSynonyms
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-common-nlp-japanese-web/ {print $1}') bash -c "cd /app/toposoid-common-nlp-japanese-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "word": "SEO"
 }' http://localhost:9006/getSynonyms
 #getFeatureVector
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-common-nlp-japanese-web/ {print $1}') bash -c "cd /app/toposoid-common-nlp-japanese-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "sentence": "これはテストです。"
 }' http://localhost:9006/getFeatureVector
 ```
