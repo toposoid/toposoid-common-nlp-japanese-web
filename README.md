@@ -15,7 +15,7 @@ This Microservice provides an NLP function that handles Japanese and outputs the
 
 ## Setup For Standalone
 ```bssh
-docker-compose up -d
+docker compose up -d
 ```
 The first startup takes a long time until docker pull finishes.
 
