@@ -56,9 +56,8 @@ class TestToposoidContentsAdminWeb(object):
                             headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalStateStr},
                             json={"word": "論ずる"})    
         assert response.status_code == 200
-        synonymList = SynonymList.parse_obj(response.json())
-        print(synonymList.synonyms.sort())
-        assert synonymList.synonyms.sort() == ['論じる', '論述', '話し合う'].sort()
+        synonymList = SynonymList.parse_obj(response.json())        
+        assert sorted(synonymList.synonyms) == sorted(['話し合う', '論う', '論じる', '論じ合う', '論述'])
 
     def test_SimpleNoun(self):    
         response = self.client.post("/getSynonyms",
@@ -66,7 +65,7 @@ class TestToposoidContentsAdminWeb(object):
                             json={"word": "映画"})    
         assert response.status_code == 200
         synonymList = SynonymList.parse_obj(response.json())
-        assert synonymList.synonyms.sort() == ['フィルム'].sort()
+        assert synonymList.synonyms == ['フィルム']
 
     def test_VocabularyNotFoundInWordNet(self):    
         response = self.client.post("/getSynonyms",
@@ -74,7 +73,7 @@ class TestToposoidContentsAdminWeb(object):
                             json={"word": "確約"})    
         assert response.status_code == 200
         synonymList = SynonymList.parse_obj(response.json())
-        assert synonymList.synonyms.sort() == ['了承', '承諾', '約束'].sort()
+        assert sorted(synonymList.synonyms) == sorted(['約束'])
 
     def test_VocabularyNotFoundInWord2Vec(self):    
         response = self.client.post("/getSynonyms",
@@ -90,7 +89,7 @@ class TestToposoidContentsAdminWeb(object):
                             json={"word": "SEO"})    
         assert response.status_code == 200
         synonymList = SynonymList.parse_obj(response.json())
-        assert synonymList.synonyms.sort() == ['セスアップ', 'リスティング', '検索エンジン'].sort()
+        assert sorted(synonymList.synonyms) == sorted(['セスアップ', 'リスティング', '検索エンジン'])
 
 
     def test_ChikkarSynonym(self):
@@ -99,7 +98,7 @@ class TestToposoidContentsAdminWeb(object):
                             json={"word": "ケータイ"})    
         assert response.status_code == 200
         synonymList = SynonymList.parse_obj(response.json())    
-        assert synonymList.synonyms.sort() == ['mobile', '携帯', '携帯電話', 'モバイル'].sort()
+        assert sorted(synonymList.synonyms) == sorted(['mobile', '携帯', '携帯電話', 'モバイル'])
         
     def test_getFeatureVector(self):
         import math
