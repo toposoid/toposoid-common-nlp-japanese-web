@@ -1,6 +1,13 @@
 name: Test And Build
 on:
   workflow_call:
+    inputs:
+      PJ_BRANCH:
+        required: true
+        type: string  
+      PJ_VERSION:
+        required: true
+        type: string  
 env:
   PJ_ACTOR: toposoid
   PJ_REPO: toposoid-common-nlp-japanese-web
