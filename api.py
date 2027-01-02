@@ -1,15 +1,15 @@
 '''
   Copyright (C) 2025  Linked Ideal LLC.[https://linked-ideal.com/]
- 
+
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU Affero General Public License as
   published by the Free Software Foundation, version 3.
- 
+
   This program is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   GNU Affero General Public License for more details.
- 
+
   You should have received a copy of the GNU Affero General Public License
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 '''
@@ -34,7 +34,7 @@ LOG = tc.LogUtils(__name__)
 
 app = FastAPI(
     title="toopsoid-common-nlp-japanese-web",
-    version="0.7-SNAPSHOT"
+    version="0.7"
 )
 
 app.add_middleware(ErrorHandlingMiddleware)
@@ -62,7 +62,7 @@ def getSynonyms(normalizedWord:NormalizedWord, X_TOPOSOID_TRANSVERSAL_STATE: Opt
         thresholdVerb = float(os.environ["TOPOSOID_SYNONYM_VERB_SIMILARITY_THRESHHOLD_JP"])
         if not normalizedWord.word.strip() == "":
             nounSynonums, verbSynonyms = wordNetUtils.getSynonyms(normalizedWord.word)
-            nounSynonums = nounSynonums | chikkarUtils.getSynonyms(normalizedWord.word) #Chikkar is nominal only            
+            nounSynonums = nounSynonums | chikkarUtils.getSynonyms(normalizedWord.word) #Chikkar is nominal only
 
             if len(nounSynonums) == 0 and len(verbSynonyms) == 0:
                 synonyms = word2VecUtils.getSimilarWords(normalizedWord.word)
@@ -71,12 +71,12 @@ def getSynonyms(normalizedWord:NormalizedWord, X_TOPOSOID_TRANSVERSAL_STATE: Opt
                     if synonym == normalizedWord.word.strip(): continue
                     if synonym in synonyms: continue
                     if word2VecUtils.calcSimilarityByWord2Vec(normalizedWord.word, synonym) > thresholdNoun:
-                        synonyms.append(synonym) 
+                        synonyms.append(synonym)
                 for synonym in verbSynonyms:
                     if synonym == normalizedWord.word.strip(): continue
                     if synonym in synonyms: continue
                     if word2VecUtils.calcSimilarityByWord2Vec(normalizedWord.word, synonym) > thresholdVerb:
-                        synonyms.append(synonym)    
+                        synonyms.append(synonym)
         response = JSONResponse(content=jsonable_encoder(SynonymList(synonyms=synonyms)))
         LOG.info("Getting synonym completed.", transversalState)
         return response
@@ -88,7 +88,7 @@ def getSynonyms(normalizedWord:NormalizedWord, X_TOPOSOID_TRANSVERSAL_STATE: Opt
 @app.post("/getFeatureVector")
 def getFeatureVector(input:SingleSentence, X_TOPOSOID_TRANSVERSAL_STATE: Optional[str] = Header(None, convert_underscores=False)):
     transversalState = TransversalState.parse_raw(X_TOPOSOID_TRANSVERSAL_STATE.replace("'", "\""))
-    try:        
+    try:
         vector = sentenceBertUtils.getFeatureVector(input.sentence)
         response = JSONResponse(content=jsonable_encoder(FeatureVector(vector=list(vector))))
         LOG.info("Getting feature vector completed.", transversalState)
